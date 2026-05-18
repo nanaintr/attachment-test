@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>애착 유형 자가진단</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      background: #f7f3ee;
+      color: #2f2a26;
+      line-height: 1.6;
+    }
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 32px 18px 60px;
+    }
+    .card {
+      background: #fff;
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: 0 12px 36px rgba(70, 45, 25, 0.08);
+      border: 1px solid #eee2d6;
+    }
+    h1, h2, h3 { margin-top: 0; }
+    h1 { font-size: 28px; line-height: 1.3; }
+    .muted { color: #7b6f65; font-size: 14px; }
+    .part-label {
+      display: inline-block;
+      margin-bottom: 12px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #f1e4d8;
+      color: #6b4328;
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .question {
+      font-size: 21px;
+      font-weight: 800;
+      margin: 18px 0 22px;
+    }
+    .scale {
+      display: grid;
+      gap: 10px;
+      margin: 20px 0;
+    }
+    .option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 16px;
+      border: 1px solid #e8d8c8;
+      border-radius: 16px;
+      cursor: pointer;
+      background: #fffaf6;
+      transition: 0.15s ease;
+    }
+    .option:hover { transform: translateY(-1px); background: #fff2e7; }
+    .option input { transform: scale(1.15); }
+    .buttons {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 24px;
+    }
+    button {
+      border: 0;
+      border-radius: 14px;
+      padding: 13px 18px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .primary { background: #7d4f2f; color: #fff; }
+    .secondary { background: #efe4d9; color: #4d3a2f; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .progress-wrap {
+      height: 10px;
+      background: #eadfd4;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 20px 0 8px;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: #7d4f2f;
+      transition: width 0.2s ease;
+    }
+    .score-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin: 20px 0;
+    }
+    .score-box {
+      background: #fff8f1;
+      border: 1px solid #ead8c8;
+      padding: 16px;
+      border-radius: 18px;
+    }
+    .score-box strong { display: block; font-size: 16px; }
+    .score-box span { font-size: 24px; font-weight: 900; color: #7d4f2f; }
+    .result-title {
+      font-size: 26px;
+      color: #6b4328;
+      margin-bottom: 8px;
+    }
+    .notice {
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: #f7efe8;
+      color: #6b5b4f;
+      font-size: 14px;
+    }
+    @media (max-width: 560px) {
+      .card { padding: 22px; }
+      .score-grid { grid-template-columns: 1fr; }
+      h1 { font-size: 24px; }
+      .question { font-size: 19px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <section class="card" id="app"></section>
+  </main>
+
+  <script>
+    // 주의: 아래 문항은 공개 배포 시 저작권 문제가 없도록 직접 재작성한 예시 문항입니다.
+    // 책의 문항을 그대로 쓰려면 출판사/저작권자의 허락을 받는 것이 안전합니다.
+
+    const parts = [
+      {
+        id: "secure",
+        label: "Part 1",
+        name: "안정형 경향성",
+        questions: [
+          "가까운 관계에서 비교적 편안함을 느낀다.",
+          "서로 기대고 도움을 주고받는 일이 자연스럽다.",
+          "상대가 나를 떠날까 봐 크게 흔들리지는 않는다.",
+          "사랑받고 있는지에 대해 과도하게 의심하지 않는 편이다.",
+          "내 감정을 말로 표현하는 것이 비교적 가능하다.",
+          "갈등이 생기면 피하기보다 대화하려고 한다.",
+          "나는 사랑받을 가치가 있는 사람이라고 느끼는 편이다.",
+          "함께 있는 시간과 혼자 있는 시간을 모두 어느 정도 편하게 느낀다.",
+          "관계에서 내가 원하는 것을 솔직하게 말하려고 한다.",
+          "사람들을 기본적으로 믿을 수 있다고 생각하는 편이다."
+        ],
+        resultTitle: "안정형 경향성이 높습니다",
+        resultText: "관계에서 친밀감과 독립성 사이의 균형을 비교적 잘 유지하는 편으로 볼 수 있습니다. 감정을 표현하고 갈등을 대화로 풀어가려는 힘이 있으며, 자신과 타인에 대한 기본 신뢰가 비교적 안정적일 가능성이 있습니다."
+      },
+      {
+        id: "anxious",
+        label: "Part 2",
+        name: "불안형 경향성",
+        questions: [
+          "상대가 나만큼 마음을 주지 않는 것 같아 걱정될 때가 있다.",
+          "관계가 멀어질까 봐 불안해지는 일이 잦다.",
+          "상대와 더 깊이 연결되고 싶은 마음이 강하다.",
+          "연락이 늦어지면 마음이 쉽게 불안해진다.",
+          "상대가 차갑게 느껴지면 내가 잘못했는지부터 떠올린다.",
+          "관계가 괜찮은지 자주 확인하고 싶어진다.",
+          "혼자 있는 시간이 외롭고 힘들게 느껴질 때가 많다.",
+          "거절이나 버림받음에 대한 두려움이 큰 편이다.",
+          "상대의 표정, 말투, 반응에 내 기분이 크게 영향을 받는다.",
+          "사랑받고 있다는 확신을 자주 얻고 싶다."
+        ],
+        resultTitle: "불안형 경향성이 높습니다",
+        resultText: "관계를 매우 중요하게 여기고 사랑받고 싶은 욕구가 큰 편일 수 있습니다. 다만 상대의 반응에 민감해지고, 불확실한 상황에서 불안이 커질 수 있습니다. 자기확신을 키우고, 감정을 안정적으로 표현하는 연습이 도움이 됩니다."
+      },
+      {
+        id: "dismissive",
+        label: "Part 3",
+        name: "거부회피형 경향성",
+        questions: [
+          "혼자 있는 시간이 더 편하게 느껴질 때가 많다.",
+          "누군가에게 의지하는 것이 어색하거나 불편하다.",
+          "상대가 너무 가까워지면 부담스럽게 느껴진다.",
+          "감정을 자세히 표현하는 일이 쉽지 않다.",
+          "애정 표현을 말로 주고받는 것이 다소 어색하다.",
+          "관계보다 일, 취미, 개인 목표가 더 중요하게 느껴질 때가 있다.",
+          "상대가 감정적으로 많이 기대면 부담이 커진다.",
+          "나는 혼자서도 충분히 잘 지낼 수 있다고 생각한다.",
+          "깊은 감정 이야기를 오래 나누는 것을 피하고 싶을 때가 있다.",
+          "관계가 진지해질수록 거리를 두고 싶어질 때가 있다."
+        ],
+        resultTitle: "거부회피형 경향성이 높습니다",
+        resultText: "독립성과 자기통제를 중요하게 여기고, 지나친 친밀감이나 감정적 의존을 부담스럽게 느낄 수 있습니다. 이는 관계를 싫어해서라기보다 스스로를 보호하는 방식일 수 있습니다. 안전한 속도로 감정을 알아차리고 표현하는 연습이 도움이 됩니다."
+      },
+      {
+        id: "fearful",
+        label: "Part 4",
+        name: "혼란형·공포회피형 경향성",
+        questions: [
+          "가까워지고 싶지만 동시에 겁이 날 때가 있다.",
+          "사랑받고 싶지만 사람을 완전히 믿기 어렵다.",
+          "관계에서 다가갔다가 멀어지는 패턴이 반복될 때가 있다.",
+          "내가 사랑받을 만한 사람인지 의심될 때가 있다.",
+          "친밀한 관계가 결국 상처로 이어질까 봐 걱정된다.",
+          "상대를 믿고 싶지만 배신당할까 봐 불안하다.",
+          "사랑하는 사람에게도 마음을 완전히 열기 어렵다.",
+          "관계 속에서 내가 원하는 것이 무엇인지 혼란스러울 때가 있다.",
+          "가까워지면 불안하고, 멀어지면 외로운 느낌이 든다.",
+          "어린 시절의 관계 경험이 지금의 친밀감에 영향을 준다고 느낀다."
+        ],
+        resultTitle: "혼란형·공포회피형 경향성이 높습니다",
+        resultText: "친밀감을 원하면서도 동시에 두려움을 느끼는 양가적 패턴이 있을 수 있습니다. 관계에서 불안과 거리두기가 함께 나타날 수 있어 스스로도 혼란스럽게 느껴질 수 있습니다. 안전한 관계 경험과 필요하다면 상담의 도움을 통해 천천히 안정감을 키워갈 수 있습니다."
+      }
+    ];
+
+    const scaleLabels = [
+      "전혀 그렇지 않다",
+      "그렇지 않은 편이다",
+      "보통이다",
+      "그런 편이다",
+      "매우 그렇다"
+    ];
+
+    const flatQuestions = parts.flatMap(part =>
+      part.questions.map((text, index) => ({
+        partId: part.id,
+        partLabel: part.label,
+        partName: part.name,
+        text,
+        localIndex: index + 1
+      }))
+    );
+
+    let currentIndex = 0;
+    const answers = Array(flatQuestions.length).fill(null);
+    const app = document.getElementById("app");
+
+    function renderIntro() {
+      app.innerHTML = `
+        <h1>애착 유형 자가진단</h1>
+        <p>총 ${flatQuestions.length}개 문항에 답하면 네 가지 애착 경향성 중 어떤 점수가 높은지 확인할 수 있습니다.</p>
+        <p class="muted">이 테스트는 전문적인 진단 도구가 아니라 자기이해를 돕기 위한 참고용입니다.</p>
+        <div class="notice">공개 웹사이트에 올릴 경우, 책의 문항을 그대로 사용하지 말고 직접 재작성하거나 저작권자의 허락을 받는 것을 권장합니다.</div>
+        <div class="buttons">
+          <span></span>
+          <button class="primary" onclick="renderQuestion()">시작하기</button>
+        </div>
+      `;
+    }
+
+    function renderQuestion() {
+      const q = flatQuestions[currentIndex];
+      const progress = Math.round(((currentIndex) / flatQuestions.length) * 100);
+      const selected = answers[currentIndex];
+
+      app.innerHTML = `
+        <div class="part-label">${q.partLabel} · ${q.partName}</div>
+        <div class="progress-wrap"><div class="progress-bar" style="width:${progress}%"></div></div>
+        <p class="muted">${currentIndex + 1} / ${flatQuestions.length}</p>
+        <div class="question">${q.text}</div>
+        <div class="scale">
+          ${scaleLabels.map((label, i) => {
+            const value = i + 1;
+            return `
+              <label class="option">
+                <input type="radio" name="score" value="${value}" ${selected === value ? "checked" : ""} onchange="selectAnswer(${value})" />
+                <strong>${value}점</strong> ${label}
+              </label>
+            `;
+          }).join("")}
+        </div>
+        <div class="buttons">
+          <button class="secondary" onclick="prevQuestion()" ${currentIndex === 0 ? "disabled" : ""}>이전</button>
+          <button class="primary" onclick="nextQuestion()" ${selected ? "" : "disabled"}>${currentIndex === flatQuestions.length - 1 ? "결과 보기" : "다음"}</button>
+        </div>
+      `;
+    }
+
+    function selectAnswer(value) {
+      answers[currentIndex] = value;
+      renderQuestion();
+    }
+
+    function prevQuestion() {
+      if (currentIndex > 0) {
+        currentIndex--;
+        renderQuestion();
+      }
+    }
+
+    function nextQuestion() {
+      if (!answers[currentIndex]) return;
+      if (currentIndex < flatQuestions.length - 1) {
+        currentIndex++;
+        renderQuestion();
+      } else {
+        renderResult();
+      }
+    }
+
+    function calculateScores() {
+      const scores = Object.fromEntries(parts.map(p => [p.id, 0]));
+      flatQuestions.forEach((q, index) => {
+        scores[q.partId] += answers[index] || 0;
+      });
+      return scores;
+    }
+
+    function renderResult() {
+      const scores = calculateScores();
+      const sorted = [...parts].sort((a, b) => scores[b.id] - scores[a.id]);
+      const top = sorted[0];
+      const second = sorted[1];
+      const isMixed = scores[top.id] - scores[second.id] <= 3;
+
+      app.innerHTML = `
+        <h1>진단 결과</h1>
+        <p class="muted">각 파트는 10~50점 범위로 계산됩니다.</p>
+        <div class="score-grid">
+          ${parts.map(p => `
+            <div class="score-box">
+              <strong>${p.name}</strong>
+              <span>${scores[p.id]}</span> / 50점
+            </div>
+          `).join("")}
+        </div>
+        <h2 class="result-title">${top.resultTitle}</h2>
+        <p>${top.resultText}</p>
+        ${isMixed ? `
+          <div class="notice">
+            가장 높은 유형과 두 번째 유형의 점수 차이가 작습니다. 하나의 유형으로 단정하기보다 복합적인 경향으로 보는 것이 좋습니다.
+          </div>
+        ` : ""}
+        <div class="notice">
+          이 결과는 전문 진단이 아닙니다. 현재의 관계 상태, 스트레스, 최근 경험에 따라 달라질 수 있으므로 참고용으로만 활용하세요.
+        </div>
+        <div class="buttons">
+          <button class="secondary" onclick="restart()">다시 하기</button>
+          <button class="primary" onclick="saveResultAsPng()">결과 저장</button>
+        </div>
+      `;
+    }
+
+    function saveResultAsPng() {
+      const scores = calculateScores();
+      const sorted = [...parts].sort((a, b) => scores[b.id] - scores[a.id]);
+      const top = sorted[0];
+      const second = sorted[1];
+      const isMixed = scores[top.id] - scores[second.id] <= 3;
+
+      const canvas = document.createElement("canvas");
+      const ctx = canvas.getContext("2d");
+      const width = 1080;
+      const height = isMixed ? 1450 : 1320;
+      canvas.width = width;
+      canvas.height = height;
+
+      ctx.fillStyle = "#f7f3ee";
+      ctx.fillRect(0, 0, width, height);
+
+      ctx.fillStyle = "#ffffff";
+      roundRect(ctx, 70, 70, width - 140, height - 140, 36);
+      ctx.fill();
+
+      ctx.fillStyle = "#2f2a26";
+      ctx.font = "bold 48px sans-serif";
+      ctx.fillText("애착 유형 자가진단 결과", 120, 155);
+
+      ctx.fillStyle = "#7b6f65";
+      ctx.font = "28px sans-serif";
+      ctx.fillText("각 파트는 10~50점 범위로 계산됩니다.", 120, 210);
+
+      let y = 295;
+      parts.forEach((p) => {
+        ctx.fillStyle = "#fff8f1";
+        roundRect(ctx, 120, y - 45, 840, 92, 20);
+        ctx.fill();
+        ctx.strokeStyle = "#ead8c8";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = "#2f2a26";
+        ctx.font = "bold 30px sans-serif";
+        ctx.fillText(p.name, 150, y + 8);
+
+        ctx.fillStyle = "#7d4f2f";
+        ctx.font = "bold 38px sans-serif";
+        ctx.fillText(`${scores[p.id]} / 50점`, 760, y + 10);
+        y += 112;
+      });
+
+      y += 35;
+      ctx.fillStyle = "#6b4328";
+      ctx.font = "bold 42px sans-serif";
+      wrapText(ctx, top.resultTitle, 120, y, 840, 54);
+      y += 85;
+
+      ctx.fillStyle = "#2f2a26";
+      ctx.font = "30px sans-serif";
+      y = wrapText(ctx, top.resultText, 120, y, 840, 44);
+
+      if (isMixed) {
+        y += 32;
+        ctx.fillStyle = "#f7efe8";
+        roundRect(ctx, 120, y, 840, 150, 22);
+        ctx.fill();
+        ctx.fillStyle = "#6b5b4f";
+        ctx.font = "26px sans-serif";
+        wrapText(ctx, "가장 높은 유형과 두 번째 유형의 점수 차이가 작습니다. 하나의 유형으로 단정하기보다 복합적인 경향으로 보는 것이 좋습니다.", 150, y + 45, 780, 38);
+        y += 185;
+      }
+
+      y += 28;
+      ctx.fillStyle = "#f7efe8";
+      roundRect(ctx, 120, y, 840, 150, 22);
+      ctx.fill();
+      ctx.fillStyle = "#6b5b4f";
+      ctx.font = "26px sans-serif";
+      wrapText(ctx, "이 결과는 전문 진단이 아닙니다. 현재의 관계 상태, 스트레스, 최근 경험에 따라 달라질 수 있으므로 참고용으로만 활용하세요.", 150, y + 45, 780, 38);
+
+      const link = document.createElement("a");
+      link.download = "애착유형_자가진단_결과.png";
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    }
+
+    function roundRect(ctx, x, y, width, height, radius) {
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.lineTo(x + width - radius, y);
+      ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+      ctx.lineTo(x + width, y + height - radius);
+      ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+      ctx.lineTo(x + radius, y + height);
+      ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+      ctx.lineTo(x, y + radius);
+      ctx.quadraticCurveTo(x, y, x + radius, y);
+      ctx.closePath();
+    }
+
+    function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+      const words = text.split(" ");
+      let line = "";
+      for (let n = 0; n < words.length; n++) {
+        const testLine = line + words[n] + " ";
+        const metrics = ctx.measureText(testLine);
+        if (metrics.width > maxWidth && n > 0) {
+          ctx.fillText(line, x, y);
+          line = words[n] + " ";
+          y += lineHeight;
+        } else {
+          line = testLine;
+        }
+      }
+      ctx.fillText(line, x, y);
+      return y + lineHeight;
+    }
+
+    function restart() {
+      currentIndex = 0;
+      answers.fill(null);
+      renderIntro();
+    }
+
+    renderIntro();
+  </script>
+</body>
+</html>
